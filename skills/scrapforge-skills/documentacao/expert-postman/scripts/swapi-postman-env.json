@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://swapi.info",
+  "token": "",
+  "expectedStatus": "200"
+}

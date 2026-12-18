@@ -1,0 +1,206 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent-return.schema.json",
+  "title": "Retorno de agent de review (multi-spec-review)",
+  "description": "Schema documental do formato canonico de retorno dos agents de review (SKILL.md, secao 'Formato de retorno do agent'). A validacao executavel e feita por msr-validate.sh via jq puro; este ficheiro e a referencia de contrato.",
+  "type": "object",
+  "required": [
+    "spec",
+    "dimensions_evaluated",
+    "findings",
+    "positives",
+    "decision",
+    "conditions",
+    "metrics",
+    "saga_writes"
+  ],
+  "properties": {
+    "spec": {
+      "type": "string",
+      "description": "Nome da spec/agent que produziu o retorno (ex: reviewer-qa)"
+    },
+    "dimensions_evaluated": {
+      "type": "array",
+      "description": "Dimensoes da spec efetivamente avaliadas",
+      "items": { "type": "string" }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Apontamentos da review; vazio quando nada foi encontrado",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "positives": {
+      "type": "array",
+      "description": "Pontos positivos (praise); minimo 1 por agent conforme SKILL.md",
+      "items": { "$ref": "#/definitions/positive" }
+    },
+    "decision": {
+      "type": "string",
+      "description": "Decisao final do agent para o escopo avaliado",
+      "enum": ["GO", "GO_CONDITIONAL", "NO-GO"]
+    },
+    "conditions": {
+      "type": "array",
+      "description": "Condicoes para GO_CONDITIONAL; vazio nos demais casos",
+      "items": { "type": "string" }
+    },
+    "metrics": { "$ref": "#/definitions/metrics" },
+    "saga_writes": {
+      "type": "array",
+      "description": "Operacoes de escrita no mcp-saga a executar centralizadamente pelo orquestrador; vazio quando o agent nao escreve no saga",
+      "items": { "type": "object" }
+    }
+  },
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "description": "Apontamento individual da review",
+      "required": ["id", "severity", "cc_label", "dimension", "file", "observation"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador do finding dentro do retorno (ex: f001)"
+        },
+        "severity": {
+          "type": "string",
+          "description": "Severidade do finding",
+          "enum": ["Blocker", "Critical", "Major", "Minor", "Nit"]
+        },
+        "cc_label": {
+          "type": "string",
+          "description": "Label de Conventional Comments (ex: issue, suggestion, nitpick)"
+        },
+        "cc_decorator": {
+          "type": "string",
+          "description": "Decorator de Conventional Comments (ex: blocking, non-blocking)"
+        },
+        "dimension": {
+          "type": "string",
+          "description": "Dimensao da spec a que o finding pertence"
+        },
+        "dimension_number": {
+          "type": "integer",
+          "description": "Numero ordinal da dimensao na spec"
+        },
+        "file": {
+          "type": "string",
+          "description": "Caminho do ficheiro avaliado, relativo ao repo"
+        },
+        "line": {
+          "type": "integer",
+          "description": "Linha do apontamento; omitir quando o finding nao tem linha especifica"
+        },
+        "observation": {
+          "type": "string",
+          "description": "Descricao factual do problema observado"
+        },
+        "impact": {
+          "type": "string",
+          "description": "Consequencia pratica do problema"
+        },
+        "suggestion": {
+          "type": "string",
+          "description": "Sugestao de correcao em tom de pergunta (CNV)"
+        },
+        "suggested_change": {
+          "type": "string",
+          "description": "Trecho de codigo sugerido; string vazia quando nao aplicavel"
+        },
+        "spec_metadata": {
+          "type": "object",
+          "description": "Metadados especificos da spec (ex: cwe/owasp para security, pattern_violated para architecture)"
+        }
+      }
+    },
+    "positive": {
+      "type": "object",
+      "description": "Ponto positivo (praise); sem severity nem cc_decorator",
+      "required": ["id", "cc_label", "file", "observation"],
+      "properties": {
+        "id": { "type": "string", "description": "Identificador do positivo (ex: p001)" },
+        "cc_label": { "type": "string", "description": "Sempre 'praise'" },
+        "dimension": { "type": "string", "description": "Dimensao da spec relacionada" },
+        "file": { "type": "string", "description": "Caminho do ficheiro elogiado" },
+        "line": { "type": "integer", "description": "Linha relacionada, quando aplicavel" },
+        "observation": { "type": "string", "description": "Descricao factual do ponto positivo" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Bloco de metricas obrigatorio em todo retorno de agent",
+      "required": [
+        "files_in_scope",
+        "files_evaluated",
+        "dimensions_evaluated_count",
+        "findings_count",
+        "findings_by_severity",
+        "positives_count",
+        "confidence_self_assessment"
+      ],
+      "properties": {
+        "files_in_scope": {
+          "type": "integer",
+          "description": "Total de ficheiros no escopo recebido"
+        },
+        "files_evaluated": {
+          "type": "integer",
+          "description": "Total de ficheiros efetivamente avaliados"
+        },
+        "dimensions_evaluated_count": {
+          "type": "integer",
+          "description": "Quantidade de dimensoes avaliadas"
+        },
+        "findings_count": {
+          "type": "integer",
+          "description": "Quantidade total de findings"
+        },
+        "findings_by_severity": {
+          "type": "object",
+          "description": "Contagem de findings por severidade",
+          "properties": {
+            "Blocker": { "type": "integer" },
+            "Critical": { "type": "integer" },
+            "Major": { "type": "integer" },
+            "Minor": { "type": "integer" },
+            "Nit": { "type": "integer" }
+          }
+        },
+        "positives_count": {
+          "type": "integer",
+          "description": "Quantidade de positivos"
+        },
+        "confidence_self_assessment": {
+          "type": "string",
+          "description": "Autoavaliacao de confianca do agent (ex: high, medium, low)"
+        },
+        "limitations_noted": {
+          "type": "array",
+          "description": "Limitacoes encontradas durante a avaliacao. Aceita DOIS formatos por item: string simples (formato antigo) ou objeto {file, reason} (formato atual).",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["file", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "file": { "type": "string", "description": "Ficheiro afetado pela limitacao" },
+                  "reason": { "type": "string", "description": "Motivo da limitacao" }
+                }
+              }
+            ]
+          }
+        },
+        "turns": {
+          "type": "integer",
+          "description": "Extensao nova (opcional): quantidade de turns consumidos pelo agent"
+        },
+        "exceptional_reads": {
+          "type": "array",
+          "description": "Extensao nova (opcional): leituras fora do escopo declarado, com justificativa",
+          "items": {}
+        }
+      }
+    }
+  }
+}

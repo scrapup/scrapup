@@ -1,0 +1,83 @@
+@startuml multi-spec-review-flow
+title Diagrama de Atividades — multi-spec-review (pipeline MSR)
+skinparam ActivityDiamondFontSize 11
+skinparam ActivityFontSize 12
+skinparam NoteFontSize 10
+skinparam PartitionFontSize 13
+
+start
+
+if (Contexto e PR?) then (sim)
+  :Modo **PR Review**;
+else (nao)
+  :Modo **Validacao**;
+endif
+
+partition "Pipeline deterministico (scripts MSR)" {
+  :**msr-scope.sh**\nescopo + filtro;
+  if (Escopo vazio?) then (sim)
+    #Pink:Abortar;
+    stop
+  else (nao)
+  endif
+  :**msr-pack.sh** + **msr-di-map.sh**\nreview pack + manifest;
+  if (Falha pack?) then (sim)
+    #Pink:Abortar (RN-11);
+    stop
+  else (nao)
+  endif
+  :**msr-budget.sh**\norcamento;
+  if (over_budget?) then (sim)
+    :**AskUserQuestion**\ndegradacao / prosseguir;
+    :**msr-pack --degrade**;
+  else (nao)
+  endif
+}
+
+partition "Layer 1 — Orquestracao" {
+  :mcp-saga **project_create**\n""review:{repo}:{timestamp}"";
+  :Pre-check homogeneity\n+ contexto saga;
+}
+
+partition "Layer 2 — Avaliacao single-shot (x9 paralelo)" {
+
+  fork
+    :Dispatch **reviewer-qa**\npack inline;
+  fork again
+    :Dispatch **reviewer-security**;
+  fork again
+    :Dispatch **reviewer-architecture**;
+  fork again
+    :Dispatch **reviewer-clean-code**;
+  fork again
+    :Dispatch **reviewer-observability**;
+  fork again
+    :Dispatch **reviewer-performance**;
+  fork again
+    :Dispatch **reviewer-testing**;
+  fork again
+    :Dispatch **reviewer-homogeneity**;
+  fork again
+    :Dispatch **reviewer-ethics**;
+  end fork
+
+  note right
+    1 turno por agent
+    tools: Read (max 3 excepcionais)
+    JSON + metrics.turns
+  end note
+
+  :**msr-validate.sh** por retorno;
+}
+
+partition "Layer 3 — Consolidacao" {
+  :**msr-dedup.sh** mecanico;
+  :Dedup semantico + contradicoes;
+  :Report + indicador qualidade;
+  :Telemetria projeto **scrapforge**;
+  :Cleanup review:*;
+}
+
+stop
+
+@enduml

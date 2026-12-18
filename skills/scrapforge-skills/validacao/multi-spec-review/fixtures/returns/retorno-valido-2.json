@@ -1,0 +1,46 @@
+{
+  "spec": "reviewer-security",
+  "dimensions_evaluated": ["Injection", "Auth/Authz", "Secrets", "Error Disclosure"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Major",
+      "cc_label": "issue",
+      "cc_decorator": "blocking",
+      "dimension": "Error Disclosure",
+      "dimension_number": 4,
+      "file": "src/payment/payment.service.ts",
+      "line": 49,
+      "observation": "mensagem de erro expoe identificador interno do pagamento sem sanitizacao",
+      "impact": "Identificadores internos vazam para o consumidor; facilita enumeracao de recursos",
+      "suggestion": "Seria util retornar mensagem generica e logar o id apenas internamente?",
+      "suggested_change": "this.logger.log(`payment not found: ${dto.id}`); throw new NotFoundException('Payment not found');",
+      "spec_metadata": { "cwe": "CWE-209", "owasp": "A05:2025" }
+    }
+  ],
+  "positives": [
+    {
+      "id": "p001",
+      "cc_label": "praise",
+      "dimension": "Secrets",
+      "file": "src/cache/cache.module.ts",
+      "line": 10,
+      "observation": "URL do Redis lida de variavel de ambiente, sem credencial hardcoded"
+    }
+  ],
+  "decision": "GO_CONDITIONAL",
+  "conditions": ["Remover identificador interno da mensagem de erro em payment.service.ts"],
+  "metrics": {
+    "files_in_scope": 12,
+    "files_evaluated": 12,
+    "dimensions_evaluated_count": 4,
+    "findings_count": 1,
+    "findings_by_severity": { "Blocker": 0, "Critical": 0, "Major": 1, "Minor": 0, "Nit": 0 },
+    "positives_count": 1,
+    "confidence_self_assessment": "high",
+    "turns": 1,
+    "exceptional_reads": [],
+    "limitations_noted": []
+  },
+  "saga_writes": []
+}

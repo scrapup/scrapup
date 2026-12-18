@@ -1,0 +1,10 @@
+{
+  "spec": "reviewer-observability",
+  "dimensions_evaluated": ["Logging"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Minor",
+      "file": "src/payment/payment.service.ts",
+      "line": 53,
+      "observation": "log sem contexto estruturado",
