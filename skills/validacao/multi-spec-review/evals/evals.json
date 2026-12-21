@@ -1,0 +1,66 @@
+{
+  "skill": "multi-spec-review",
+  "version": "1.0.0-token-optimization",
+  "description": "Eval set persistente sobre fixture nestjs-mini — regressao comportamental do pipeline MSR e contratos de saida.",
+  "runner": "bash skills/validacao/multi-spec-review/tests/run-tests.sh",
+  "evals": [
+    {
+      "id": "msr-pipeline-scope-filter",
+      "prompt": "Executar msr-scope.sh --mode validate --files payment.service.ts,README.md,.env no fixture nestjs-mini",
+      "assertions": [
+        { "type": "exit_code", "command": "bash skills/validacao/multi-spec-review/scripts/msr-scope.sh --mode validate --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --files 'src/payment/payment.service.ts,README.md,.env' --json | jq -e '.files | index(\"src/payment/payment.service.ts\") != null'" },
+        { "type": "exit_code", "command": "bash skills/validacao/multi-spec-review/scripts/msr-scope.sh --mode validate --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --files 'src/payment/payment.service.ts,README.md,.env' --json | jq -e '[.excluded[] | select(.reason == \"sensitive\")] | length >= 1'" }
+      ]
+    },
+    {
+      "id": "msr-pipeline-pack-sections",
+      "prompt": "Montar pack validate do payment.service.ts e verificar secoes obrigatorias",
+      "setup": "SCOPE=$(mktemp); bash skills/validacao/multi-spec-review/scripts/msr-scope.sh --mode validate --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --files src/payment/payment.service.ts --json > \"$SCOPE\"; OUT=$(mktemp -d); bash skills/validacao/multi-spec-review/scripts/msr-pack.sh --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --scope \"$SCOPE\" --mode validate --out \"$OUT\"",
+      "assertions": [
+        { "type": "grep", "path_pattern": "$OUT/pack-*.md", "pattern": "## Dependencias 1-hop" },
+        { "type": "grep", "path_pattern": "$OUT/pack-*.md", "pattern": "## Mapa de DI" },
+        { "type": "jq", "path_pattern": "$OUT/pack-*.json", "query": ".sections | has(\"diff\") and has(\"files\") and has(\"tests\") and has(\"config\") and has(\"deps\") and has(\"di_map\")" }
+      ]
+    },
+    {
+      "id": "msr-di-map-statuses",
+      "prompt": "Mapa DI do payment.service.ts cobre OK, NAO_ENCONTRADO, DINAMICO",
+      "assertions": [
+        { "type": "exit_code", "command": "SCOPE=$(mktemp); bash skills/validacao/multi-spec-review/scripts/msr-scope.sh --mode validate --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --files src/payment/payment.service.ts --json > \"$SCOPE\"; bash skills/validacao/multi-spec-review/scripts/msr-di-map.sh --repo skills/validacao/multi-spec-review/fixtures/nestjs-mini --scope \"$SCOPE\" --json | jq -e '[.tokens[].status] | (index(\"OK\") != null) and (index(\"NAO_ENCONTRADO\") != null) and (index(\"DINAMICO\") != null)'" }
+      ]
+    },
+    {
+      "id": "msr-budget-over-limit",
+      "prompt": "Pack acima de 1000 tokens dispara over_budget com opcoes",
+      "assertions": [
+        { "type": "exit_code", "command": "SCOPE=$(mktemp); REPO=skills/validacao/multi-spec-review/fixtures/nestjs-mini; bash skills/validacao/multi-spec-review/scripts/msr-scope.sh --mode validate --repo \"$REPO\" --files src/payment/payment.service.ts,src/payment/payment.module.ts,src/cache/cache.module.ts --json > \"$SCOPE\"; OUT=$(mktemp -d); bash skills/validacao/multi-spec-review/scripts/msr-pack.sh --repo \"$REPO\" --scope \"$SCOPE\" --mode validate --out \"$OUT\"; MAN=$(ls \"$OUT\"/pack-*.json | head -1); bash skills/validacao/multi-spec-review/scripts/msr-budget.sh --manifest \"$MAN\" --limit 1000 | jq -e '.over_budget == true and (.options | length >= 4)'" }
+      ]
+    },
+    {
+      "id": "msr-validate-return-schema",
+      "prompt": "Fixtures de retorno validas passam; invalidas falham",
+      "assertions": [
+        { "type": "exit_code", "command": "bash skills/validacao/multi-spec-review/scripts/msr-validate.sh --schema agent-return --file skills/validacao/multi-spec-review/fixtures/returns/retorno-valido.json" },
+        { "type": "exit_code", "command": "bash skills/validacao/multi-spec-review/scripts/msr-validate.sh --schema agent-return --file skills/validacao/multi-spec-review/fixtures/returns/retorno-formato-antigo.json" },
+        { "type": "exit_code_expect_fail", "command": "bash skills/validacao/multi-spec-review/scripts/msr-validate.sh --schema agent-return --file skills/validacao/multi-spec-review/fixtures/returns/retorno-invalido-sem-metrics.json" }
+      ]
+    },
+    {
+      "id": "skill-artifacts-single-shot",
+      "prompt": "SKILL.md prescreve pipeline MSR sem mimic-loop; agents com tools Read apenas",
+      "assertions": [
+        { "type": "grep_file", "path": "skills/validacao/multi-spec-review/SKILL.md", "pattern": "msr-pack.sh", "must_match": true },
+        { "type": "grep_file", "path": "skills/validacao/multi-spec-review/SKILL.md", "pattern": "mimic-loop", "must_match": false },
+        { "type": "shell", "command": "for f in agents/reviewer-{qa,security,architecture,clean-code,observability,performance,testing,homogeneity,ethics}.md; do grep -q '^tools: Read$' \"$f\" || exit 1; done" }
+      ]
+    },
+    {
+      "id": "report-quality-indicator",
+      "prompt": "Template de consolidacao expoe indicador de qualidade e consumo",
+      "assertions": [
+        { "type": "grep_file", "path": "skills/validacao/multi-spec-review/consolidation-template.md", "pattern": "Indicador de qualidade", "must_match": true },
+        { "type": "grep_file", "path": "skills/validacao/multi-spec-review/consolidation-template.md", "pattern": "pack_tokens", "must_match": true }
+      ]
+    }
+  ]
+}

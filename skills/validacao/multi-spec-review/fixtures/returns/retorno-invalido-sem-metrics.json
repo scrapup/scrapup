@@ -1,0 +1,34 @@
+{
+  "spec": "reviewer-performance",
+  "dimensions_evaluated": ["Queries", "Caching"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Minor",
+      "cc_label": "suggestion",
+      "cc_decorator": "non-blocking",
+      "dimension": "Caching",
+      "dimension_number": 2,
+      "file": "src/payment/payment.service.ts",
+      "line": 57,
+      "observation": "cache.set usa TTL default de 60s sem justificativa",
+      "impact": "Pagamentos aprovados expiram do cache rapidamente, aumentando hits no banco",
+      "suggestion": "Seria util definir TTL explicito alinhado ao ciclo de vida do pagamento?",
+      "suggested_change": "await this.cache.set(`payment:${dto.id}`, 'approved', 3600);",
+      "spec_metadata": { "resource": "Cache" }
+    }
+  ],
+  "positives": [
+    {
+      "id": "p001",
+      "cc_label": "praise",
+      "dimension": "Caching",
+      "file": "src/payment/payment.service.ts",
+      "line": 42,
+      "observation": "leitura do cache antes do banco evita query desnecessaria"
+    }
+  ],
+  "decision": "GO",
+  "conditions": [],
+  "saga_writes": []
+}

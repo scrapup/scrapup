@@ -1,0 +1,46 @@
+{
+  "spec": "reviewer-architecture",
+  "dimensions_evaluated": ["SOLID", "Camadas"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Gigante",
+      "cc_label": "issue",
+      "cc_decorator": "blocking",
+      "dimension": "SOLID",
+      "dimension_number": 1,
+      "file": "src/payment/payment.service.ts",
+      "line": 9,
+      "observation": "funcao buildToken e classe LoggerService declaradas no mesmo arquivo do service",
+      "impact": "Arquivo acumula responsabilidades de token, logger e service",
+      "suggestion": "Seria util extrair buildToken e LoggerService para arquivos proprios?",
+      "suggested_change": "",
+      "spec_metadata": { "pattern_violated": "SOLID/SRP" }
+    }
+  ],
+  "positives": [
+    {
+      "id": "p001",
+      "cc_label": "praise",
+      "dimension": "Camadas",
+      "file": "src/payment/payment.module.ts",
+      "line": 8,
+      "observation": "modulo importa CacheModule e exporta apenas o service, mantendo encapsulamento"
+    }
+  ],
+  "decision": "GO_CONDITIONAL",
+  "conditions": ["Extrair buildToken e LoggerService de payment.service.ts"],
+  "metrics": {
+    "files_in_scope": 12,
+    "files_evaluated": 12,
+    "dimensions_evaluated_count": 2,
+    "findings_count": 1,
+    "findings_by_severity": { "Blocker": 0, "Critical": 0, "Major": 0, "Minor": 0, "Nit": 0 },
+    "positives_count": 1,
+    "confidence_self_assessment": "high",
+    "turns": 1,
+    "exceptional_reads": [],
+    "limitations_noted": []
+  },
+  "saga_writes": []
+}

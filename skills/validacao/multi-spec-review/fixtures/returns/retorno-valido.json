@@ -1,0 +1,66 @@
+{
+  "spec": "reviewer-qa",
+  "dimensions_evaluated": ["Correctness", "Error Handling", "Edge Cases", "Testability"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Major",
+      "cc_label": "issue",
+      "cc_decorator": "blocking",
+      "dimension": "Error Handling",
+      "dimension_number": 2,
+      "file": "src/payment/payment.service.ts",
+      "line": 49,
+      "observation": "lanca Error generico quando o pagamento nao existe",
+      "impact": "Consumidores nao conseguem distinguir not-found de erro interno; impossibilita mapear para HTTP 404",
+      "suggestion": "Seria util usar NotFoundException do @nestjs/common?",
+      "suggested_change": "throw new NotFoundException(`Payment ${dto.id} not found`);",
+      "spec_metadata": {}
+    },
+    {
+      "id": "f002",
+      "severity": "Minor",
+      "cc_label": "suggestion",
+      "cc_decorator": "non-blocking",
+      "dimension": "Testability",
+      "dimension_number": 4,
+      "file": "src/payment/big-file.service.ts",
+      "line": 20,
+      "observation": "24 metodos computeMetricNN duplicam a mesma formula sem testes associados",
+      "impact": "Mudanca na formula exige editar 24 pontos; risco de divergencia silenciosa",
+      "suggestion": "Seria util parametrizar num unico computeMetric(n, input)?",
+      "suggested_change": "computeMetric(factor: number, input: number): number { return (input * factor + factor) * 2; }",
+      "spec_metadata": {}
+    }
+  ],
+  "positives": [
+    {
+      "id": "p001",
+      "cc_label": "praise",
+      "dimension": "Correctness",
+      "file": "src/payment/payment.service.spec.ts",
+      "line": 31,
+      "observation": "teste cobre o curto-circuito do cache e verifica que o repositorio nao e chamado"
+    }
+  ],
+  "decision": "GO_CONDITIONAL",
+  "conditions": ["Substituir Error generico por NotFoundException em payment.service.ts"],
+  "metrics": {
+    "files_in_scope": 12,
+    "files_evaluated": 12,
+    "dimensions_evaluated_count": 4,
+    "findings_count": 2,
+    "findings_by_severity": { "Blocker": 0, "Critical": 0, "Major": 1, "Minor": 1, "Nit": 0 },
+    "positives_count": 1,
+    "confidence_self_assessment": "high",
+    "turns": 1,
+    "exceptional_reads": [],
+    "limitations_noted": [
+      {
+        "file": "src/payment/payment.service.ts",
+        "reason": "token dinamico buildToken('queue') nao verificavel"
+      }
+    ]
+  },
+  "saga_writes": []
+}

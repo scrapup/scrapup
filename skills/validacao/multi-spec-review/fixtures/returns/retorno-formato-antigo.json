@@ -1,0 +1,46 @@
+{
+  "spec": "reviewer-clean-code",
+  "dimensions_evaluated": ["Naming", "DRY", "Readability"],
+  "findings": [
+    {
+      "id": "f001",
+      "severity": "Nit",
+      "cc_label": "nitpick",
+      "cc_decorator": "non-blocking",
+      "dimension": "Naming",
+      "dimension_number": 1,
+      "file": "src/payment/lazy-helper.ts",
+      "line": 1,
+      "observation": "nome do arquivo lazy-helper nao comunica o dominio (currency)",
+      "impact": "Busca por logica de moeda nao encontra o arquivo pelo nome",
+      "suggestion": "Seria util renomear para currency.helper.ts?",
+      "suggested_change": "",
+      "spec_metadata": { "reference": "Clean Code cap 2" }
+    }
+  ],
+  "positives": [
+    {
+      "id": "p001",
+      "cc_label": "praise",
+      "dimension": "Readability",
+      "file": "src/shared/payment.dto.ts",
+      "line": 1,
+      "observation": "DTO e union type de status enxutos e autoexplicativos"
+    }
+  ],
+  "decision": "GO",
+  "conditions": [],
+  "metrics": {
+    "files_in_scope": 12,
+    "files_evaluated": 12,
+    "dimensions_evaluated_count": 3,
+    "findings_count": 1,
+    "findings_by_severity": { "Blocker": 0, "Critical": 0, "Major": 0, "Minor": 0, "Nit": 1 },
+    "positives_count": 1,
+    "confidence_self_assessment": "medium",
+    "turns": 1,
+    "exceptional_reads": [],
+    "limitations_noted": ["string simples"]
+  },
+  "saga_writes": []
+}

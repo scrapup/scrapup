@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "swapi-info",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Suite de validacao para SWAPI"
+  },
+  "item": [
+    {
+      "name": "People",
+      "item": [
+        {
+          "name": "GET /api/people/1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expectedStatus = Number(pm.environment.get(\"expectedStatus\") || 200);",
+                  "",
+                  "pm.test(`status code is ${expectedStatus}`, function () {",
+                  "  pm.response.to.have.status(expectedStatus);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"response has name\", function () {",
+                  "  pm.expect(body).to.have.property(\"name\");",
+                  "  pm.expect(body.name).to.eql(\"Luke Skywalker\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/people/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "people",
+                "1"
+              ]
+            },
+            "description": "Valida o endpoint de pessoa da SWAPI"
+          }
+        }
+      ]
+    }
+  ]
+}
